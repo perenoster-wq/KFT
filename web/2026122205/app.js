@@ -449,7 +449,7 @@
       const bs = BOOKS.filter(b => norm(b.name).includes(q) || norm(b.abbr).replace(/ /g, '') === q.replace(/ /g, ''));
       if (!pr && q.length > 2) loadPers().then(D => { const m = persMatch(D, homeQuery); if (m && norm(homeQuery.trim()) === q && !results.querySelector('.pers-card')) { const c = persCard(D, m); c.classList.add('pers-card'); results.prepend(c); } });
       if (!pr && q.length > 2) loadThemes().then(T => { const M = themeMatches(T, homeQuery); if (M.length && norm(homeQuery.trim()) === q && !results.querySelector('.th-card')) results.prepend(el('div', { class: 'card th-card' }, el('div', { class: 'label', style: 'margin-top:0', text: 'THÈMES BIBLIQUES' }), el('div', { class: 'chips' }, M.map(([ci, ti, fr, n]) => el('button', { class: 'chip', onclick: () => go('#/theme/' + ci + '/' + ti) }, fr, el('span', { class: 'chip-n', text: ' ' + n })))))); });
-      if (!bs.length) { if (!pr) results.append(el('div', { class: 'card', style: 'text-align:center' }, el('div', { class: 'muted', text: 'Aucun livre ne correspond.' }), el('button', { class: 'btn sm', style: 'margin-top:8px', onclick: () => { SRCH.q = homeQuery; SRCH.res = null; go('#/recherche'); } }, '⌕ Chercher « ' + homeQuery + ' » dans le texte biblique'))); return; }
+      if (!bs.length) { if (!pr) results.append(el('div', { class: 'card', style: 'text-align:center' }, el('button', { class: 'btn sm', onclick: () => { SRCH.q = homeQuery; SRCH.res = null; go('#/recherche'); } }, '⌕ Chercher « ' + homeQuery + ' » dans le texte biblique'))); return; }
       results.append(el('div', { class: 'books', style: 'margin-top:14px' }, bs.map(bookRow)));
       if (!pr && q.length > 2) results.append(el('button', { class: 'btn', style: 'margin-top:10px;width:100%', onclick: () => { SRCH.q = homeQuery; SRCH.res = null; go('#/recherche'); } }, ico('recherche', 16), ' Chercher le mot « ' + homeQuery.trim() + ' » dans toute la Bible'));
     }
@@ -3547,14 +3547,15 @@
     D.p.forEach(p => p[2].forEach(a => { if (n.includes(' ' + a + ' ') && (!best || a.length > best.a.length)) best = { p, a }; }));
     if (!best) return null;
     const rest = n.replace(' ' + best.a + ' ', ' ').split(' ').filter(w => w.length > 2 && !THSTOP.has(w));
-    const ks = D.c.filter(([k, lab, words]) => rest.some(w => words.some(x => x === w || (w.length > 4 && x.startsWith(w.slice(0, 6))))) && best.p[3][k]).map(c => c[0]);
+    const ks = D.c.filter(([k, lab, words]) => rest.some(w => words.some(x => x === w || (w.length > 4 && x.startsWith(w.slice(0, 6))))) && (best.p[3][k] || (best.p[5] || {})[k])).map(c => c[0]);
     return { p: best.p, ks, rest };
   }
+  const pcount = (p, k) => (p[3][k] || []).length + ((p[5] || {})[k] || []).length;
   function persCard(D, m) {
-    const p = m.p, C = D.c.filter(c => p[3][c[0]]);
+    const p = m.p, C = D.c.filter(c => pcount(p, c[0]));
     return el('div', { class: 'card th-card' }, el('div', { class: 'label', style: 'margin-top:0', text: 'PERSONNAGE : ' + p[1].toUpperCase() }),
-      m.ks.length ? el('div', null, m.ks.map(k => { const c = D.c.find(x => x[0] === k); return el('button', { class: 'big-act', style: 'margin:4px 0', onclick: () => go('#/pers/' + p[0] + '/' + k) }, el('span', { class: 'grow' }, el('b', { text: p[1] + ' — ' + c[1] }), el('span', { text: p[3][k].length + ' passages' }))); })) : null,
-      el('div', { class: 'chips', style: 'margin-top:6px' }, el('button', { class: 'chip', onclick: () => go('#/pers/' + p[0]) }, 'Tous les passages', el('span', { class: 'chip-n', text: ' ' + p[4].length })), C.filter(c => !m.ks.includes(c[0])).map(c => el('button', { class: 'chip', onclick: () => go('#/pers/' + p[0] + '/' + c[0]) }, c[1], el('span', { class: 'chip-n', text: ' ' + p[3][c[0]].length })))));
+      m.ks.length ? el('div', null, m.ks.map(k => { const c = D.c.find(x => x[0] === k); return el('button', { class: 'big-act', style: 'margin:4px 0', onclick: () => go('#/pers/' + p[0] + '/' + k) }, el('span', { class: 'grow' }, el('b', { text: p[1] + ' — ' + c[1] }), el('span', { text: pcount(p, k) + ' passages' }))); })) : null,
+      el('div', { class: 'chips', style: 'margin-top:6px' }, el('button', { class: 'chip', onclick: () => go('#/pers/' + p[0]) }, 'Tous les passages', el('span', { class: 'chip-n', text: ' ' + p[4].length })), C.filter(c => !m.ks.includes(c[0])).map(c => el('button', { class: 'chip', onclick: () => go('#/pers/' + p[0] + '/' + c[0]) }, c[1], el('span', { class: 'chip-n', text: ' ' + pcount(p, c[0]) })))));
   }
   function refList(v, refs) {
     const list = el('div'); let shown = 0; v.append(list);
@@ -3573,14 +3574,24 @@
   }
   async function pagePers(pid, k) {
     const D = await loadPers(); const p = D.p.find(x => x[0] === pid); if (!p) return go('#/themes');
-    const c = k && D.c.find(x => x[0] === k); const refs = c ? (p[3][k] || []) : p[4];
-    setTop(p[1] + (c ? ' — ' + c[1] : ''), refs.length + ' passages, dans l\'ordre de la Bible', true);
+    const c = k && D.c.find(x => x[0] === k); const refs = c ? (p[3][k] || []) : p[4]; const extra = c ? ((p[5] || {})[k] || []) : [];
+    setTop(p[1] + (c ? ' — ' + c[1] : ''), (refs.length + extra.length) + ' passages, dans l\'ordre de la Bible', true);
     const v = view();
     v.append(el('div', { class: 'chips', style: 'margin-bottom:8px' }, el('button', { class: 'chip' + (!c ? ' on' : ''), onclick: () => go('#/pers/' + pid) }, 'Tous', el('span', { class: 'chip-n', text: ' ' + p[4].length })),
-      D.c.filter(x => p[3][x[0]]).map(x => el('button', { class: 'chip' + (c && c[0] === x[0] ? ' on' : ''), onclick: () => go('#/pers/' + pid + '/' + x[0]) }, x[1], el('span', { class: 'chip-n', text: ' ' + p[3][x[0]].length })))),
-      el('div', { class: 'muted', style: 'font-size:12.5px;margin-bottom:8px', text: 'Source : Nave\'s Topical Bible (O. J. Nave, domaine public), d\'après les données BibleData (CC BY 4.0) ; le classement par sujet est fait par l\'application à partir des intitulés de Nave : vérifiez toujours sur le texte. Références converties à la numérotation de la Bible de Jérusalem. Texte : Bible de Jérusalem. Touchez un passage pour l\'étudier.' }));
-    await refList(v, refs);
+      D.c.filter(x => pcount(p, x[0])).map(x => el('button', { class: 'chip' + (c && c[0] === x[0] ? ' on' : ''), onclick: () => go('#/pers/' + pid + '/' + x[0]) }, x[1], el('span', { class: 'chip-n', text: ' ' + pcount(p, x[0]) })))));
+    if (refs.length) {
+      v.append(el('div', { class: 'label', text: 'PASSAGES PRINCIPAUX (' + refs.length + ')' }), el('div', { class: 'muted', style: 'font-size:12.5px;margin-bottom:6px', text: 'D\'après la Nave\'s Topical Bible (O. J. Nave, domaine public ; données BibleData, CC BY 4.0) et des compléments vérifiés sur le texte. Le classement par sujet est fait par l\'application : vérifiez toujours sur le texte. Numérotation et texte : Bible de Jérusalem.' }));
+      await refList(v, refs);
+    }
+    if (extra.length) {
+      v.append(el('div', { class: 'label', text: 'AUTRES VERSETS (' + extra.length + ')' }), el('div', { class: 'muted', style: 'font-size:12.5px;margin-bottom:6px', text: 'Trouvés automatiquement dans la Bible de Jérusalem : versets où ' + p[1] + ' est nommé (ou parle dans son propre livre) avec le vocabulaire de ce sujet. Certains peuvent être hors sujet : lisez-les avant de les utiliser.' }));
+      await refList(v, extra);
+    }
+    const nm = p[1].replace(/^(Saint|La Vierge) /, '').replace(/ \(.*$|,.*$/, '');
+    v.append(el('button', { class: 'btn', style: 'margin-top:10px;width:100%', onclick: () => { SRCH.q = nm; SRCH.res = null; go('#/recherche'); } }, '⌕ Chercher « ' + nm + ' » dans tout le texte biblique'));
+
   }
+
   async function pageTheme(ci, ti) {
     const T = await loadThemes(); const C = T[+ci]; const t = C && C[1][+ti]; if (!t) return go('#/themes');
     const [fr, kw, refs, n] = t;
@@ -3588,6 +3599,7 @@
     const v = view();
     v.append(el('div', { class: 'muted', style: 'font-size:12.5px;margin-bottom:8px', text: 'Source : Nave\'s Topical Bible (O. J. Nave, index thématique classique, domaine public), d\'après les données BibleData (CC BY 4.0). Les références ont été converties de la numérotation anglaise à celle de la Bible de Jérusalem. Texte : Bible de Jérusalem. Touchez un passage pour l\'étudier.' }));
     await refList(v, refs);
+    v.append(el('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap;margin:8px 0' }, el('span', { class: 'muted', style: 'font-size:13px', text: 'Chercher aussi le mot dans tout le texte : ' }), kw.split(' ').filter(w => w.length > 3).slice(0, 4).map(w => el('button', { class: 'btn sm', onclick: () => { SRCH.q = w; SRCH.res = null; go('#/recherche'); } }, '⌕ ' + w))));
     const rel = C[1].filter((x, k) => k !== +ti).slice(0, 12);
     v.append(el('div', { class: 'label', text: 'AUTRES THÈMES : ' + C[0].toUpperCase() }), el('div', { class: 'chips' }, rel.map(x => el('button', { class: 'chip', onclick: () => go('#/theme/' + ci + '/' + C[1].indexOf(x)) }, x[0]))));
   }
