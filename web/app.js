@@ -269,6 +269,7 @@
     else if (p === 'eglise') pageEglise(parts[1], parts[2], parts[3]);
     else if (p === 'themes') pageThemes();
     else if (p === 'theme') pageTheme(parts[1], parts[2]);
+    else if (p === 'pers') pagePers(parts[1], parts[2]);
     else if (p === 'maj') pageMaj();
     else if (p === 'techniques') pageTechniques();
     else if (p === 't') pageTech(parts[1], parts[2], parts[3], parts[4]);
@@ -446,6 +447,7 @@
       const pr = parseBibleRef(homeQuery);
       if (pr) passagePreview(pr, results);
       const bs = BOOKS.filter(b => norm(b.name).includes(q) || norm(b.abbr).replace(/ /g, '') === q.replace(/ /g, ''));
+      if (!pr && q.length > 2) loadPers().then(D => { const m = persMatch(D, homeQuery); if (m && norm(homeQuery.trim()) === q && !results.querySelector('.pers-card')) { const c = persCard(D, m); c.classList.add('pers-card'); results.prepend(c); } });
       if (!pr && q.length > 2) loadThemes().then(T => { const M = themeMatches(T, homeQuery); if (M.length && norm(homeQuery.trim()) === q && !results.querySelector('.th-card')) results.prepend(el('div', { class: 'card th-card' }, el('div', { class: 'label', style: 'margin-top:0', text: 'THÈMES BIBLIQUES' }), el('div', { class: 'chips' }, M.map(([ci, ti, fr, n]) => el('button', { class: 'chip', onclick: () => go('#/theme/' + ci + '/' + ti) }, fr, el('span', { class: 'chip-n', text: ' ' + n })))))); });
       if (!bs.length) { if (!pr) results.append(el('div', { class: 'card', style: 'text-align:center' }, el('div', { class: 'muted', text: 'Aucun livre ne correspond.' }), el('button', { class: 'btn sm', style: 'margin-top:8px', onclick: () => { SRCH.q = homeQuery; SRCH.res = null; go('#/recherche'); } }, '⌕ Chercher « ' + homeQuery + ' » dans le texte biblique'))); return; }
       results.append(el('div', { class: 'books', style: 'margin-top:14px' }, bs.map(bookRow)));
@@ -1395,7 +1397,7 @@
       ['parcours', 'L\'exégèse pas à pas', 'Pour celui qui n\'en a jamais fait', ['Les étapes du plan du Dr Fatchéoun, de 0 (lire et observer) à 12 (application), une par écran.', 'À chaque étape : ce qu\'il faut faire, ce que dit le cours, les outils de l\'application déjà réglés sur votre passage, et une zone pour vos notes.', '« Étape suivante » pour avancer ; les ronds numérotés permettent d\'aller à une étape ; un rond vert signale une étape où vous avez écrit.', 'À la fin : « Créer ma fiche Word » reprend toutes vos notes, aux normes ICMA.']],
       ['menu', 'Le menu ☰', 'Court et simple', ['Accueil, Étudier un passage, Chercher par thème ; Mon travail (Mon dossier, Ma fiche Word, Favoris) ; Se former (le cours, les documents de l\'Église, réviser) ; Aide (guide, mise à jour, réglages, écrire à l\'auteur).', 'Les outils d\'analyse ne sont plus dans le menu : ils apparaissent quand vous choisissez votre passage.', 'La recherche se fait directement dans la barre de l\'accueil.']],
       ['cours', 'Le cours d\'exégèse', 'La méthodologie biblique en leçons', ['Ouvrir : accueil ou menu ☰ → Se former → « Le cours d\'exégèse ».', 'Les parties du cours du Dr Fatchéoun : pourquoi l\'exégèse, son histoire, critique textuelle, des sources, des formes, le monde dans le texte, l\'analyse narrative, les livres du cours, le plan officiel du travail, la feuille de route, l\'examen, le glossaire, la bibliographie.', 'Partie 13 : les documents de l\'Église (Providentissimus Deus, Divino afflante Spiritu, Dei Verbum, Catéchisme, CBP 1993, Verbum Domini), avec les liens vers vatican.va.']],
-      ['themes', 'Chercher par thème', 'Les passages sur un sujet', ['Ouvrir : accueil → « Chercher par thème », ou tapez un sujet dans la barre de recherche (pardon, prière, pauvres…) : les thèmes correspondants s\'affichent.', 'Plus de 200 thèmes rangés par grands ensembles : Dieu, le Christ, l\'Esprit Saint, l\'Église et les sacrements, le salut, la prière, la Parole et l\'Alliance, les vertus, le péché, les fins dernières, la société, les personnages, les lieux.', 'Chaque thème donne ses passages avec leur texte ; touchez un passage pour l\'étudier.', 'Source : Nave\'s Topical Bible (index thématique classique, domaine public).']],
+      ['themes', 'Chercher par thème', 'Les passages sur un sujet', ['Personnages : tapez par exemple « souffrance de saint Paul », « prière de Jésus » ou « reniement de Pierre » : l\'application trouve le personnage et le sujet, et donne tous les passages dans l\'ordre de la Bible. Plus de 50 personnages (Abraham, Moïse, David, les prophètes, Marie, les apôtres…), classés par sujet : souffrances, prières, vocation, miracles, mission, vertus, fautes, mort, visions, famille, prophéties.', 'Ouvrir : accueil → « Chercher par thème », ou tapez un sujet dans la barre de recherche (pardon, prière, pauvres…) : les thèmes correspondants s\'affichent.', 'Plus de 200 thèmes rangés par grands ensembles : Dieu, le Christ, l\'Esprit Saint, l\'Église et les sacrements, le salut, la prière, la Parole et l\'Alliance, les vertus, le péché, les fins dernières, la société, les personnages, les lieux.', 'Chaque thème donne ses passages avec leur texte ; touchez un passage pour l\'étudier.', 'Source : Nave\'s Topical Bible (index thématique classique, domaine public).']],
       ['peres', 'Les Pères de l\'Église (comme Clerus)', 'La Tradition, verset par verset', ['Ouvrir : sur la page d\'un passage → « Les Pères de l\'Église », ou sous un verset → « 🕊️ Les Pères ».', 'Pour chaque verset : saint Augustin, saint Jean Chrysostome, saint Jérôme, saint Ambroise, saint Thomas d\'Aquin (Chaîne d\'or), saint Bède… avec l\'œuvre citée.', 'Les extraits sont dans la traduction anglaise du domaine public : « Traduire » les ouvre en français (Internet), « Source » donne l\'œuvre entière, « Copier » les met dans votre travail.']],
       ['eglise', 'L\'Église et ce passage', 'Documents, homélies, articles', ['Ouvrir : page du passage → « Documents, homélies, articles », ou sous un verset → « ⛪ L\'Église ».', 'Six recherches prêtes : le Catéchisme, les documents officiels du Saint-Siège, les homélies et messages des papes, Biblia Clerus, les articles scientifiques (Google Scholar), la liturgie (AELF).', 'Elles s\'ouvrent dans le navigateur (Internet) et trouvent les pages où votre passage est cité.']],
       ['maj', 'Mise à jour', 'Installer la dernière édition', ['À chaque ouverture (connexion Internet), l\'application vérifie s\'il existe une nouvelle édition : un bandeau « Nouvelle mise à jour disponible » s\'affiche et un point rouge apparaît sur le menu ☰.', 'Un clic sur « Installer » suffit : la mise à jour se télécharge et s\'applique aussitôt, sur Android comme sur Windows, sans réinstaller l\'application. Vous pouvez aussi passer par menu ☰ → Aide → « Mise à jour ».', 'Rarement, une édition demande une nouvelle installation complète : l\'application vous le dit.', 'Sécurité : si une mise à jour empêchait l\'application de démarrer, elle est annulée automatiquement à l\'ouverture suivante.', 'Vos notes, favoris et réglages sont conservés.']],
@@ -3519,28 +3521,43 @@
   function themeMatches(T, q) {
     q = norm(q).trim(); if (q.length < 3) return [];
     const out = [];
-    T.forEach(([cat, L], ci) => L.forEach(([fr, kw, refs, n], ti) => { const h = norm(fr + ' ' + kw); if (h.includes(q) || q.split(/\s+/).every(w => w.length > 2 && h.includes(w))) out.push([ci, ti, fr, n, cat]); }));
+    const W = q.split(/[\s'’-]+/).filter(w => w.length > 2 && !THSTOP.has(w)); if (!W.length) return [];
+    T.forEach(([cat, L], ci) => L.forEach(([fr, kw, refs, n], ti) => { const h = norm(fr + ' ' + kw); if (h.includes(q) || W.every(w => h.includes(w)) || (W.length > 1 && W.some(w => w.length > 4 && h.split(/\s+/).some(x => x.startsWith(w.slice(0, 6)))))) out.push([ci, ti, fr, n, cat]); }));
     return out.slice(0, 12);
   }
   async function pageThemes() {
     setTop('Chercher par thème', 'Les passages de la Bible sur un sujet', true);
-    const v = view(); const T = await loadThemes();
-    const inp = el('input', { class: 'field', placeholder: 'Un thème : pardon, prière, Esprit Saint, pauvres, mariage…' });
+    const v = view(); const T = await loadThemes(); const D = await loadPers();
+    const inp = el('input', { class: 'field', placeholder: 'Un thème ou un personnage : pardon, prière, souffrance de saint Paul…' });
     const box = el('div');
     v.append(el('div', { class: 'card gold' }, el('div', { class: 'p', text: 'Plus de 200 thèmes bibliques (Dieu, le Christ, l\'Église, les sacrements, les vertus, la prière, la société, les personnages…). Chaque thème donne la liste des passages qui en parlent, avec leur texte : touchez un passage pour l\'étudier.' }), el('div', { style: 'margin-top:8px' }, inp)), box);
     const draw = () => {
       box.innerHTML = ''; const q = inp.value.trim();
-      if (q) { const M = themeMatches(T, q); box.append(M.length ? el('div', { class: 'hub-grid' }, M.map(([ci, ti, fr, n, cat]) => el('button', { class: 'hub-item', onclick: () => go('#/theme/' + ci + '/' + ti) }, el('span', { class: 'grow' }, el('b', { text: fr }), el('span', { text: cat + ' · ' + n + ' passages' }))))) : el('div', { class: 'card' }, el('div', { class: 'p', text: 'Aucun thème ne correspond. Essayez un autre mot, ou cherchez le mot dans le texte biblique.' }), el('button', { class: 'btn sm', style: 'margin-top:6px', onclick: () => { SRCH.q = q; SRCH.res = null; go('#/recherche'); } }, ico('recherche', 16), ' Chercher « ' + q + ' » dans le texte'))); return; }
+      if (q) { const pm = persMatch(D, q); if (pm) box.append(persCard(D, pm)); const M = themeMatches(T, q); if (pm && !M.length) return; box.append(M.length ? el('div', { class: 'hub-grid' }, M.map(([ci, ti, fr, n, cat]) => el('button', { class: 'hub-item', onclick: () => go('#/theme/' + ci + '/' + ti) }, el('span', { class: 'grow' }, el('b', { text: fr }), el('span', { text: cat + ' · ' + n + ' passages' }))))) : el('div', { class: 'card' }, el('div', { class: 'p', text: 'Aucun thème ne correspond. Essayez un autre mot, ou cherchez le mot dans le texte biblique.' }), el('button', { class: 'btn sm', style: 'margin-top:6px', onclick: () => { SRCH.q = q; SRCH.res = null; go('#/recherche'); } }, ico('recherche', 16), ' Chercher « ' + q + ' » dans le texte'))); return; }
+      box.append(el('div', { class: 'fam-h', text: 'PERSONNAGES (CE QUE LA BIBLE DIT D\'EUX, PAR SUJET)' }), el('div', { class: 'chips' }, D.p.map(p => el('button', { class: 'chip', onclick: () => go('#/pers/' + p[0]) }, p[1], el('span', { class: 'chip-n', text: ' ' + p[4].length })))));
       T.forEach(([cat, L], ci) => { box.append(el('div', { class: 'fam-h', text: cat.toUpperCase() }), el('div', { class: 'chips' }, L.map(([fr, kw, refs, n], ti) => el('button', { class: 'chip', onclick: () => go('#/theme/' + ci + '/' + ti) }, fr, el('span', { class: 'chip-n', text: ' ' + n }))))); });
     };
     inp.addEventListener('input', draw); draw();
   }
-  async function pageTheme(ci, ti) {
-    const T = await loadThemes(); const C = T[+ci]; const t = C && C[1][+ti]; if (!t) return go('#/themes');
-    const [fr, kw, refs, n] = t;
-    setTop(fr, C[0] + ' · ' + n + ' passages', true);
-    const v = view(); const list = el('div'); let shown = 0;
-    v.append(el('div', { class: 'muted', style: 'font-size:12.5px;margin-bottom:8px', text: 'Source : Nave\'s Topical Bible (O. J. Nave, index thématique classique, domaine public), d\'après les données BibleData (CC BY 4.0). Les références ont été converties de la numérotation anglaise à celle de la Bible de Jérusalem. Texte : Bible de Jérusalem. Touchez un passage pour l\'étudier.' }), list);
+  const THSTOP = new Set(['les', 'des', 'aux', 'une', 'dans', 'pour', 'par', 'sur', 'avec', 'saint', 'sainte', 'saints', 'bible', 'passages', 'passage', 'tous', 'toutes', 'parle', 'parlent', 'qui', 'que', 'son', 'ses', 'leur', 'est', 'ont']);
+  function loadPers() { return window.BC_PERS ? Promise.resolve(BC_PERS) : loadScript('data/personnes.js', () => window.BC_PERS).then(() => window.BC_PERS || { c: [], p: [] }); }
+  function persMatch(D, q) {
+    const n = ' ' + norm(q).replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+    let best = null;
+    D.p.forEach(p => p[2].forEach(a => { if (n.includes(' ' + a + ' ') && (!best || a.length > best.a.length)) best = { p, a }; }));
+    if (!best) return null;
+    const rest = n.replace(' ' + best.a + ' ', ' ').split(' ').filter(w => w.length > 2 && !THSTOP.has(w));
+    const ks = D.c.filter(([k, lab, words]) => rest.some(w => words.some(x => x === w || (w.length > 4 && x.startsWith(w.slice(0, 6))))) && best.p[3][k]).map(c => c[0]);
+    return { p: best.p, ks, rest };
+  }
+  function persCard(D, m) {
+    const p = m.p, C = D.c.filter(c => p[3][c[0]]);
+    return el('div', { class: 'card th-card' }, el('div', { class: 'label', style: 'margin-top:0', text: 'PERSONNAGE : ' + p[1].toUpperCase() }),
+      m.ks.length ? el('div', null, m.ks.map(k => { const c = D.c.find(x => x[0] === k); return el('button', { class: 'big-act', style: 'margin:4px 0', onclick: () => go('#/pers/' + p[0] + '/' + k) }, el('span', { class: 'grow' }, el('b', { text: p[1] + ' — ' + c[1] }), el('span', { text: p[3][k].length + ' passages' }))); })) : null,
+      el('div', { class: 'chips', style: 'margin-top:6px' }, el('button', { class: 'chip', onclick: () => go('#/pers/' + p[0]) }, 'Tous les passages', el('span', { class: 'chip-n', text: ' ' + p[4].length })), C.filter(c => !m.ks.includes(c[0])).map(c => el('button', { class: 'chip', onclick: () => go('#/pers/' + p[0] + '/' + c[0]) }, c[1], el('span', { class: 'chip-n', text: ' ' + p[3][c[0]].length })))));
+  }
+  function refList(v, refs) {
+    const list = el('div'); let shown = 0; v.append(list);
     const more = el('button', { class: 'btn', style: 'width:100%;margin:10px 0' }, 'Afficher plus de passages');
     const page = async () => {
       more.remove(); const part = refs.slice(shown, shown + 25); shown += part.length;
@@ -3552,7 +3569,25 @@
       }
       if (shown < refs.length) { more.textContent = 'Afficher plus de passages (' + (refs.length - shown) + ' restants)'; list.after(more); }
     };
-    more.onclick = page; await page();
+    more.onclick = page; return page();
+  }
+  async function pagePers(pid, k) {
+    const D = await loadPers(); const p = D.p.find(x => x[0] === pid); if (!p) return go('#/themes');
+    const c = k && D.c.find(x => x[0] === k); const refs = c ? (p[3][k] || []) : p[4];
+    setTop(p[1] + (c ? ' — ' + c[1] : ''), refs.length + ' passages, dans l\'ordre de la Bible', true);
+    const v = view();
+    v.append(el('div', { class: 'chips', style: 'margin-bottom:8px' }, el('button', { class: 'chip' + (!c ? ' on' : ''), onclick: () => go('#/pers/' + pid) }, 'Tous', el('span', { class: 'chip-n', text: ' ' + p[4].length })),
+      D.c.filter(x => p[3][x[0]]).map(x => el('button', { class: 'chip' + (c && c[0] === x[0] ? ' on' : ''), onclick: () => go('#/pers/' + pid + '/' + x[0]) }, x[1], el('span', { class: 'chip-n', text: ' ' + p[3][x[0]].length })))),
+      el('div', { class: 'muted', style: 'font-size:12.5px;margin-bottom:8px', text: 'Source : Nave\'s Topical Bible (O. J. Nave, domaine public), d\'après les données BibleData (CC BY 4.0) ; le classement par sujet est fait par l\'application à partir des intitulés de Nave : vérifiez toujours sur le texte. Références converties à la numérotation de la Bible de Jérusalem. Texte : Bible de Jérusalem. Touchez un passage pour l\'étudier.' }));
+    await refList(v, refs);
+  }
+  async function pageTheme(ci, ti) {
+    const T = await loadThemes(); const C = T[+ci]; const t = C && C[1][+ti]; if (!t) return go('#/themes');
+    const [fr, kw, refs, n] = t;
+    setTop(fr, C[0] + ' · ' + n + ' passages', true);
+    const v = view();
+    v.append(el('div', { class: 'muted', style: 'font-size:12.5px;margin-bottom:8px', text: 'Source : Nave\'s Topical Bible (O. J. Nave, index thématique classique, domaine public), d\'après les données BibleData (CC BY 4.0). Les références ont été converties de la numérotation anglaise à celle de la Bible de Jérusalem. Texte : Bible de Jérusalem. Touchez un passage pour l\'étudier.' }));
+    await refList(v, refs);
     const rel = C[1].filter((x, k) => k !== +ti).slice(0, 12);
     v.append(el('div', { class: 'label', text: 'AUTRES THÈMES : ' + C[0].toUpperCase() }), el('div', { class: 'chips' }, rel.map(x => el('button', { class: 'chip', onclick: () => go('#/theme/' + ci + '/' + C[1].indexOf(x)) }, x[0]))));
   }
