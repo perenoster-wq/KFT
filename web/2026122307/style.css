@@ -525,3 +525,16 @@ body.has-upd #menuBtn{position:relative}body.has-upd #menuBtn::after{content:'';
 .upd-bar{right:84px;bottom:18px;flex-wrap:wrap;max-width:760px}
 @media (min-width:900px){.upd-bar{left:50%;right:auto;transform:translateX(-50%);width:min(760px,calc(100% - 190px))}}
 @media (max-width:560px){.upd-bar .grow{flex-basis:100%}.upd-bar{left:10px;right:76px}}
+
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;border:1px solid rgba(201,165,94,.35);border-radius:14px;background:rgba(255,255,255,.03);color:inherit;text-align:left;cursor:pointer;min-height:96px}
+.tile b{font-size:15px;color:var(--goldl)}.tile span{font-size:12px;opacity:.75;line-height:1.3}.tile:hover{background:rgba(201,165,94,.10)}
+@media (min-width:900px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.doc-sec{margin:6px 0 12px}.doc-h{font-weight:bold;color:var(--goldl);margin:4px 0 6px;font-size:14px}
+.doc-link{display:block;padding:8px 10px;margin:5px 0;border:1px solid rgba(255,255,255,.12);border-radius:10px;color:inherit;text-decoration:none}
+.doc-link b{display:block;font-size:13.5px}.doc-link span{display:block;font-size:12px;opacity:.7;margin-top:2px}.doc-link:hover{border-color:var(--gold)}
+/* Accueil plus sobre : familles de livres compactes */
+.groups{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.group-card{padding:10px 14px !important;min-height:0 !important}
+.group-card .gname{font-size:16px}.group-card .gsub{font-size:12px;margin-top:2px}.group-card .gcount{margin-top:4px;font-size:12px}
+@media (max-width:560px){.groups{grid-template-columns:1fr 1fr}.group-card .gsub{display:none}.group-card .gname{font-size:14.5px}}

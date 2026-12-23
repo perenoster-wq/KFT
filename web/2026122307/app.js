@@ -270,6 +270,7 @@
     else if (p === 'themes') pageThemes();
     else if (p === 'theme') pageTheme(parts[1], parts[2]);
     else if (p === 'pers') pagePers(parts[1], parts[2]);
+    else if (p === 'dossier') pageDossier(parts[1], parts[2]);
     else if (p === 'maj') pageMaj();
     else if (p === 'techniques') pageTechniques();
     else if (p === 't') pageTech(parts[1], parts[2], parts[3], parts[4]);
@@ -485,7 +486,8 @@
     v.append(el('div', { class: 'fam-h', text: 'QUE VOULEZ-VOUS FAIRE ?' }), el('div', { class: 'hub-grid' },
       el('button', { class: 'hub-item', onclick: () => { const vv = cards[0]; if (vv) go('#/chapters/' + bid + '/' + (stat('jerusalem', bid) ? 'jerusalem' : vv.id)); } }, icoC('read', 22), el('span', { class: 'grow' }, el('b', { text: 'Lire le livre' }), el('span', { text: 'Choisir un chapitre' }))),
       el('button', { class: 'hub-item', onclick: () => go('#/etudier/' + bid) }, icoC('parcours', 22), el('span', { class: 'grow' }, el('b', { text: 'Étudier un passage' }), el('span', { text: 'Exégèse pas à pas d\'une péricope' }))),
-      el('button', { class: 'hub-item', onclick: () => go('#/intro/' + bid) }, icoC('glossaire2', 22), el('span', { class: 'grow' }, el('b', { text: 'Introduction au livre' }), el('span', { text: 'Auteur, date, plan, genres, sources, débats' })))),
+      el('button', { class: 'hub-item', onclick: () => go('#/intro/' + bid) }, icoC('glossaire2', 22), el('span', { class: 'grow' }, el('b', { text: 'Introduction au livre' }), el('span', { text: 'Auteur, date, plan, genres, sources, débats' }))),
+      el('button', { class: 'hub-item', onclick: () => go('#/dossier/' + bid) }, icoC('docs', 22), el('span', { class: 'grow' }, el('b', { text: 'Documents pour chaque étape' }), el('span', { text: 'Ce qu\'il faut savoir, le cours, les commentaires, les articles' })))),
       el('div', { class: 'fam-h', text: 'EN BREF' }), bookInfoCard(bid), introBox);
     introBox.append(el('div', { class: 'card gold' }, el('div', { class: 'row', style: 'align-items:center;gap:10px;flex-wrap:wrap' }, el('div', { class: 'grow' }, el('div', { class: 'tt', text: 'Introduction exégétique complète' }), el('div', { class: 'rs', text: 'Plan, genres et formes, sources, date, histoire du texte, débats, thèmes, méthodes, réception' })), el('button', { class: 'btn primary sm', onclick: () => go('#/intro/' + bid) }, ico('histoire', 16), ' Ouvrir'))));
     ensureLabo().then(L => {
@@ -1394,6 +1396,7 @@
     const G = [
       ['home', 'L\'accueil', 'Tout part d\'ici', ['Barre de recherche : tapez une référence (« Lc 15,11-32 », « Jn 3 »), un livre, un thème ou un mot ; pour un mot, touchez « Chercher le mot dans toute la Bible ».', 'Trois boutons sur une ligne, sous la barre de recherche : « Étudier un passage » (l\'exégèse guidée), « Chercher par thème » et « Le cours d\'exégèse ».', 'Reprendre la lecture, puis les livres de la Bible rangés par grands ensembles.']],
       ['passage', 'Étudier un passage', 'Choisir sa péricope, puis « Que voulez-vous faire ? »', ['Ouvrir : accueil → « Étudier un passage », ou menu ☰, ou le bouton « Étudier » sous un verset ou sous une référence tapée.', 'Indiquez la péricope (livre, chapitre, versets) ou tapez-la : « Lc 15,11-32 ».', 'Vous arrivez sur la page du passage : le texte, le grand bouton « Faire mon exégèse pas à pas », puis tous les outils rangés comme dans le cours : lire et comparer, la Tradition et l\'Église, le monde derrière le texte, le monde dans le texte, rédiger mon travail.']],
+      ['parcours', 'Les documents pour chaque étape', 'Pour chaque livre : ce qu\'il faut savoir, le cours, les commentaires, les articles', ['Ouvrir : à chaque étape de l\'exégèse pas à pas, touchez « 📚 Documents pour cette étape » ; ou, sur la page d\'un passage, la tuile « Documents du livre » ; ou, sur la page d\'un livre, « Documents pour chaque étape ».', 'Pour chaque étape (0 à 12) et pour le livre choisi : 1) ce qu\'il faut savoir sur le livre (plan, sources, histoire du texte, genres, thèmes…) ; 2) le chapitre du cours ; 3) les commentaires de référence, avec un lien pour les trouver en bibliothèque ; 4) des articles en ligne (Google Scholar, Persée, OpenEdition, Cairn) déjà réglés sur le livre et l\'étape, et pour la critique textuelle les bibliothèques de manuscrits.', 'Ne citez que ce que vous avez réellement consulté.']],
       ['parcours', 'L\'exégèse pas à pas', 'Pour celui qui n\'en a jamais fait', ['Les étapes du plan du Dr Fatchéoun, de 0 (lire et observer) à 12 (application), une par écran.', 'À chaque étape : ce qu\'il faut faire, ce que dit le cours, les outils de l\'application déjà réglés sur votre passage, et une zone pour vos notes.', '« Étape suivante » pour avancer ; les ronds numérotés permettent d\'aller à une étape ; un rond vert signale une étape où vous avez écrit.', 'À la fin : « Créer ma fiche Word » reprend toutes vos notes, aux normes ICMA.']],
       ['menu', 'Le menu ☰', 'Court et simple', ['Accueil, Étudier un passage, Chercher par thème ; Mon travail (Mon dossier, Ma fiche Word, Favoris) ; Se former (le cours, les documents de l\'Église, réviser) ; Aide (guide, mise à jour, réglages, écrire à l\'auteur).', 'Les outils d\'analyse ne sont plus dans le menu : ils apparaissent quand vous choisissez votre passage.', 'La recherche se fait directement dans la barre de l\'accueil.']],
       ['cours', 'Le cours d\'exégèse', 'La méthodologie biblique en leçons', ['Ouvrir : accueil ou menu ☰ → Se former → « Le cours d\'exégèse ».', 'Les parties du cours du Dr Fatchéoun : pourquoi l\'exégèse, son histoire, critique textuelle, des sources, des formes, le monde dans le texte, l\'analyse narrative, les livres du cours, le plan officiel du travail, la feuille de route, l\'examen, le glossaire, la bibliographie.', 'Partie 13 : les documents de l\'Église (Providentissimus Deus, Divino afflante Spiritu, Dei Verbum, Catéchisme, CBP 1993, Verbum Domini), avec les liens vers vatican.va.']],
@@ -1999,7 +2002,7 @@
       if (o.annex.src) body.push('<w:p><w:pPr><w:pStyle w:val="Corps"/><w:ind w:firstLine="0"/></w:pPr>' + run(o.annex.src, '<w:i/><w:sz w:val="' + (S - 4) + '"/>') + '</w:p>');
     }
     if (o.toc === 'fin') { body.push('<w:p><w:r><w:br w:type="page"/></w:r></w:p>'); tocBlock(); body.pop(); }
-    const sect = '<w:sectPr><w:footerReference w:type="default" r:id="rIdF"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1418" w:right="1418" w:bottom="1418" w:left="1418" w:header="709" w:footer="709" w:gutter="0"/><w:titlePg/></w:sectPr>';
+    const sect = '<w:sectPr><w:footerReference w:type="default" r:id="rIdF"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1418" w:right="1418" w:bottom="1418" w:left="1701" w:header="709" w:footer="709" w:gutter="0"/><w:titlePg/></w:sectPr>';
     const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
     const doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ' + NS + '><w:body>' + body.join('') + sect + '</w:body></w:document>';
     const rpr = '<w:rFonts w:ascii="' + F + '" w:hAnsi="' + F + '" w:cs="' + F + '" w:eastAsia="' + F + '"/><w:sz w:val="' + S + '"/><w:szCs w:val="' + S + '"/><w:lang w:val="fr-FR"/>';
@@ -2873,10 +2876,10 @@
     // o: {title:{...}, blocks:[{h1}|{h2}|{p:[seg]}|{li:[seg]}|{table:{head,rows,rtl:[]}}|{br:1}], font, size, line}
     const F = o.font || 'Times New Roman', S = (o.size || 12) * 2, LINE = Math.round((o.line || 1.5) * 240);
     const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
-    const notes = []; let lastSrc = null;
+    const notes = []; let lastSrc = null, rep = 0;
     const run = (t, rp) => '<w:r>' + (rp ? '<w:rPr>' + rp + '</w:rPr>' : '') + '<w:t xml:space="preserve">' + xesc(t) + '</w:t></w:r>';
     const fnRun = (txt, key) => {
-      const k = key || txt; const shown = k === lastSrc ? 'Idem.' : txt; lastSrc = k;
+      const k = key || txt; rep = k === lastSrc ? rep + 1 : 0; const shown = rep === 0 ? txt : rep === 1 ? 'Idem.' : 'Ibidem.'; lastSrc = k;
       const id = notes.length + 1; notes.push(shown);
       return '<w:r><w:rPr><w:rStyle w:val="FootnoteReference"/></w:rPr><w:footnoteReference w:id="' + id + '"/></w:r>';
     };
@@ -2893,17 +2896,21 @@
     const center = '<w:jc w:val="center"/>';
     const T = o.title || {};
     const tp = (t, pp, rp) => body.push('<w:p><w:pPr>' + (pp || '') + '</w:pPr>' + (t ? run(t, rp) : '') + '</w:p>');
-    if (T.etab) tp(T.etab.toUpperCase(), center, '<w:b/>');
-    if (T.cycle) tp(T.cycle, center);
-    if (T.annee) tp('Année académique ' + T.annee, center);
-    tp('', '<w:spacing w:before="2200"/>');
-    if (T.cours) tp(T.cours, center, '<w:i/>');
-    tp(T.titre, center + '<w:spacing w:before="240" w:after="240"/>', '<w:b/><w:sz w:val="' + (S + 16) + '"/><w:szCs w:val="' + (S + 16) + '"/>');
-    if (T.sous) tp(T.sous, center, '<w:b/>');
-    tp('', '<w:spacing w:before="2200"/>');
-    if (T.auteur) tp('Présenté par : ' + T.auteur, '<w:jc w:val="right"/>');
-    if (T.prof) tp('Sous la direction de : ' + T.prof, '<w:jc w:val="right"/>');
-    if (T.lieu) tp(T.lieu, center + '<w:spacing w:before="1200"/>');
+    const sz = n => '<w:sz w:val="' + (n * 2) + '"/><w:szCs w:val="' + (n * 2) + '"/>';
+    const BOX = '<w:pBdr><w:top w:val="single" w:sz="12" w:space="6" w:color="000000"/><w:left w:val="single" w:sz="12" w:space="6" w:color="000000"/><w:bottom w:val="single" w:sz="12" w:space="6" w:color="000000"/><w:right w:val="single" w:sz="12" w:space="6" w:color="000000"/></w:pBdr>';
+    // Page de couverture selon les Normes communes de rédaction de l'ICMA (2026)
+    if (T.etab) { tp(T.etab.toUpperCase(), center, '<w:b/><w:smallCaps/>' + sz(17)); if (/missionnaire d.abidjan/i.test(T.etab) && !/\(ICMA\)/.test(T.etab)) tp('(ICMA)', center, '<w:b/><w:smallCaps/>' + sz(17)); }
+    tp('', '<w:spacing w:before="600"/>');
+    if (T.cycle) tp(T.cycle.toUpperCase(), center, '<w:b/><w:smallCaps/>' + sz(14));
+    if (T.annee) tp(T.annee, center, '<w:b/><w:smallCaps/>' + sz(14));
+    tp('', '<w:spacing w:before="1200"/>');
+    if (T.cours) tp(T.cours.toUpperCase(), center + '<w:spacing w:after="360"/>', '<w:b/>' + sz(14));
+    tp(T.titre.toUpperCase(), center + BOX + '<w:spacing w:before="240" w:after="0"/><w:ind w:left="567" w:right="567"/>', '<w:b/>' + sz(16));
+    if (T.sous) tp(T.sous.toUpperCase(), center + BOX + '<w:spacing w:after="240"/><w:ind w:left="567" w:right="567"/>', '<w:b/>' + sz(16));
+    tp('', '<w:spacing w:before="1800"/>');
+    const cell = (lab, val, jc) => '<w:tc><w:tcPr><w:tcW w:w="4500" w:type="dxa"/></w:tcPr><w:p><w:pPr><w:jc w:val="' + jc + '"/><w:spacing w:line="240" w:lineRule="auto"/></w:pPr>' + run(lab, sz(14)) + '</w:p><w:p><w:pPr><w:jc w:val="' + jc + '"/></w:pPr>' + (val ? run(val, '<w:b/>' + sz(14)) : run('………………………', sz(14))) + '</w:p></w:tc>';
+    if (T.auteur || T.prof) body.push('<w:tbl><w:tblPr><w:tblW w:w="9000" w:type="dxa"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="4500"/><w:gridCol w:w="4500"/></w:tblGrid><w:tr>' + cell('Étudiant :', T.auteur, 'left') + cell('Directeur :', T.prof, 'right') + '</w:tr></w:tbl>');
+    if (T.lieu) tp(T.lieu, center + '<w:spacing w:before="1600"/>', '<w:b/>' + sz(14));
     body.push('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
     if (o.toc === 'debut') tocBlock();
     for (const B of o.blocks) {
@@ -2923,7 +2930,7 @@
       }
     }
     if (o.toc === 'fin') { body.push('<w:p><w:r><w:br w:type="page"/></w:r></w:p>'); tocBlock(); body.pop(); }
-    const sect = '<w:sectPr><w:footerReference w:type="default" r:id="rIdF"/><w:footnotePr><w:numFmt w:val="decimal"/></w:footnotePr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1418" w:right="1418" w:bottom="1418" w:left="1418" w:header="709" w:footer="709" w:gutter="0"/><w:titlePg/></w:sectPr>';
+    const sect = '<w:sectPr><w:footerReference w:type="default" r:id="rIdF"/><w:footnotePr><w:numFmt w:val="decimal"/></w:footnotePr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1418" w:right="1418" w:bottom="1418" w:left="1701" w:header="709" w:footer="709" w:gutter="0"/><w:titlePg/></w:sectPr>';
     const doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ' + NS + '><w:body>' + body.join('') + sect + '</w:body></w:document>';
     const fpp = '<w:pPr><w:pStyle w:val="FootnoteText"/></w:pPr>';
     const footnotes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:footnotes ' + NS + '>' +
@@ -2934,8 +2941,8 @@
     const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ' + NS + '><w:docDefaults><w:rPrDefault><w:rPr>' + rpr + '</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="' + LINE + '" w:lineRule="auto"/><w:jc w:val="both"/></w:pPr></w:pPrDefault></w:docDefaults>' +
       '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>' +
       '<w:style w:type="paragraph" w:styleId="Corps"><w:name w:val="Corps de texte ICMA"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:ind w:firstLine="567"/><w:spacing w:after="120" w:line="' + LINE + '" w:lineRule="auto"/><w:jc w:val="both"/></w:pPr></w:style>' +
-      '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Corps"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="360" w:after="160"/><w:jc w:val="left"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:caps/><w:sz w:val="' + (S + 2) + '"/><w:szCs w:val="' + (S + 2) + '"/></w:rPr></w:style>' +
-      '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Corps"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="120"/><w:jc w:val="left"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:i/></w:rPr></w:style>' +
+      '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Corps"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="480"/><w:jc w:val="center"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:caps/><w:sz w:val="32"/><w:szCs w:val="32"/></w:rPr></w:style>' +
+      '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Corps"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="120"/><w:jc w:val="left"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr></w:style>' +
       '<w:style w:type="paragraph" w:styleId="Conseil"><w:name w:val="Conseil (à effacer)"/><w:basedOn w:val="Normal"/><w:pPr><w:pBdr><w:left w:val="single" w:sz="18" w:space="6" w:color="C9A55E"/></w:pBdr><w:shd w:val="clear" w:color="auto" w:fill="F6F1E4"/><w:ind w:left="200"/><w:spacing w:before="60" w:after="120" w:line="260" w:lineRule="auto"/><w:jc w:val="left"/></w:pPr><w:rPr><w:i/><w:color w:val="6B5A3A"/><w:sz w:val="' + (S - 3) + '"/><w:szCs w:val="' + (S - 3) + '"/></w:rPr></w:style>' +
       '<w:style w:type="paragraph" w:styleId="TOC1"><w:name w:val="toc 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9060"/></w:tabs><w:spacing w:before="120" w:after="40"/><w:jc w:val="left"/></w:pPr><w:rPr><w:b/></w:rPr></w:style>' +
       '<w:style w:type="paragraph" w:styleId="TOC2"><w:name w:val="toc 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9060"/></w:tabs><w:ind w:left="440"/><w:spacing w:after="20"/><w:jc w:val="left"/></w:pPr></w:style>' +
@@ -2970,7 +2977,7 @@
     const prev = (D[c0] || []).find(x => x.n === firstN - 1), next = (D[cL] || []).find(x => x.n === lastN + 1);
     const BL = [];
     const PH = t => ({ t: '[À rédiger : ' + t + ']', i: 1, ph: 1 });
-    const DV = 'CONCILE VATICAN II, Constitution dogmatique sur la Révélation divine Dei Verbum, 18 novembre 1965, n° 12.';
+    const DV = 'CONCILE ŒCUMÉNIQUE VATICAN II, Dei Verbum, Constitution dogmatique sur la Révélation divine (18 novembre 1965), n. 12.';
     const CBP = 'COMMISSION BIBLIQUE PONTIFICALE, L\'interprétation de la Bible dans l\'Église, Paris, Cerf, 1994, I, A.';
     const srcNote = id => (vers(id) || {}).source || (vers(id) || {}).name;
     const pers = []; T.forEach(t => t.pericopes.forEach(p => { if (p.refs.some(([bb, r]) => bb === bid && parseRef(r).some(([a1, v1, a2, v2]) => (c0 > a1 || (c0 === a1 && firstN >= v1)) && (c0 < a2 || (c0 === a2 && firstN <= v2))))) pers.push(p); }));
@@ -3047,7 +3054,7 @@
     BL.push({ h2: 'Sources' });
     V.forEach(id => BL.push({ li: [srcNote(id) + '.'] }));
     BL.push({ h2: 'Documents du Magistère' });
-    BL.push({ li: ['CONCILE VATICAN II, Constitution dogmatique sur la Révélation divine Dei Verbum, 18 novembre 1965.'] });
+    BL.push({ li: ['CONCILE ŒCUMÉNIQUE VATICAN II, Dei Verbum, Constitution dogmatique sur la Révélation divine (18 novembre 1965).'] });
     BL.push({ li: ['COMMISSION BIBLIQUE PONTIFICALE, L\'interprétation de la Bible dans l\'Église, Paris, Cerf, 1994.'] });
     BL.push({ h2: 'Commentaires et études' });
     BL.push({ li: [PH('ajouter les commentaires consultés : NOM Prénom, Titre, Lieu, Éditeur, année')] });
@@ -3155,11 +3162,11 @@
     BL.push({ h1: 'Bibliographie' });
     BL.push({ h2: 'Sources' }); V.forEach(id => BL.push({ li: [srcNote(id) + '.'] }));
     BL.push({ h2: 'Documents du Magistère' });
-    BL.push({ li: ['CONCILE VATICAN II, Constitution dogmatique sur la Révélation divine Dei Verbum, 18 novembre 1965.'] });
+    BL.push({ li: ['CONCILE ŒCUMÉNIQUE VATICAN II, Dei Verbum, Constitution dogmatique sur la Révélation divine (18 novembre 1965).'] });
     BL.push({ li: ['COMMISSION BIBLIQUE PONTIFICALE, L\'interprétation de la Bible dans l\'Église, Paris, Cerf, 1994.'] });
     BL.push({ h2: 'Commentaires et études' });
     BL.push({ li: [PH('ajouter les ouvrages consultés : NOM Prénom, Titre, Lieu, Éditeur, année')] });
-    return { label: X.label, blocks: BL, titre: 'Fiche d\'exégèse', sous: b.name + ' ' + ref + ' — ' + M.court };
+    return { label: X.label, blocks: BL, titre: meth === 'fat' ? 'Exégèse de ' + b.abbr + ' ' + ref : 'Fiche d\'exégèse', sous: meth === 'fat' ? b.name + ' ' + ref : b.name + ' ' + ref + ' — ' + M.court };
   }
   // ---- mise au point d'une fiche : conseils (guidée / épurée) et notes personnelles du Labo
   const AIDRX = /^(Critères|Ces indices|Indices relevés|Questions pour guider|Consigne)/;
@@ -3283,6 +3290,9 @@
       [[font, 'font'], [size, 'size'], [line, 'line']].forEach(([x, k]) => { const val = store('dossier_opt_' + k); if (val) x.value = val; x.addEventListener('change', () => store('dossier_opt_' + k, x.value)); });
       return el('div', { class: 'form-grid' }, el('div', null, el('div', { class: 'muted', text: 'Police' }), font), el('div', null, el('div', { class: 'muted', text: 'Taille' }), size), el('div', null, el('div', { class: 'muted', text: 'Interligne' }), line)); })();
     const TPK = ['etab', 'cycle', 'annee', 'cours', 'prof', 'auteur', 'lieu'];
+    if (!store('dossier_defaults')) { const M = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'], d0 = new Date();
+      const D0 = { etab: 'Institut Catholique Missionnaire d\'Abidjan', cycle: 'Premier cycle de théologie', annee: '1ère année', cours: 'Travail de recherche en Écriture sainte', prof: 'Dr Rémi Fatchéoun', lieu: 'Abidjan, ' + M[d0.getMonth()] + ' ' + d0.getFullYear() };
+      Object.entries(D0).forEach(([k, x]) => { if (!store('dossier_' + k).trim()) store('dossier_' + k, x); }); store('dossier_defaults', '1'); }
     const tpInfo = el('span', { class: 'muted', style: 'font-size:13px' });
     const tpState = () => { const n = TPK.filter(k => store('dossier_' + k).trim()).length; tpInfo.textContent = n === TPK.length ? '✔ complète' : n + ' / ' + TPK.length + ' champs remplis'; };
     tpState();
@@ -3327,12 +3337,12 @@
         el('div', { class: 'label', text: 'SOMMAIRE' }), seg('toc', [['fin', 'À la fin'], ['debut', 'Au début'], ['non', 'Aucun']]),
         el('div', { class: 'label', text: 'MISE EN PAGE' }), lay),
       step('4', 'La page de titre', el('div', { class: 'row', style: 'gap:6px;align-items:center;margin-bottom:6px' }, tpInfo, el('span', { class: 'muted', style: 'font-size:13px', text: '· enregistrée pour vos prochaines fiches' })),
-        el('div', { class: 'form-grid' }, f('auteur', 'Étudiant', 'Votre nom'), f('prof', 'Professeur', ''), f('cours', 'Cours', 'ex. Exégèse du Nouveau Testament')),
-        el('div', { class: 'form-grid', style: 'margin-top:6px' }, f('etab', 'Établissement', 'ex. ICMA'), f('cycle', 'Cycle / niveau', 'ex. Théologie I'), f('annee', 'Année académique', 'ex. 2026-2027')),
+        el('div', { class: 'form-grid' }, f('auteur', 'Étudiant (NOM et prénoms)', 'ex. KOFFI Fatto Toussaint'), f('prof', 'Directeur (Dr ou Prof.)', 'ex. Dr Rémi Fatchéoun'), f('cours', 'Nature du travail', 'ex. Travail de recherche en Écriture sainte')),
+        el('div', { class: 'form-grid', style: 'margin-top:6px' }, f('etab', 'Établissement', 'ex. Institut Catholique Missionnaire d\'Abidjan'), f('cycle', 'Cycle', 'ex. Premier cycle de théologie'), f('annee', 'Année', 'ex. 1ère année')),
         el('div', { style: 'margin-top:6px' }, f('lieu', 'Lieu et date', 'ex. Abidjan, novembre 2026'))),
       el('div', { class: 'fi-actions' }, el('button', { class: 'btn', onclick: preview }, ico('read', 18), ' Aperçu'), el('button', { class: 'btn primary', onclick: gen }, ico('fiche', 18), ' Télécharger la fiche Word')),
       status, prevBox,
-      el('div', { class: 'muted', style: 'margin-top:10px;font-size:13px', text: 'Présentation ICMA : page de titre, Times New Roman 12, interligne 1,5, texte justifié, notes de bas de page numérotées ; « Idem. » quand une note répète la source précédente ; pas de « Cf. » devant les documents du Magistère.' }));
+      el('div', { class: 'muted', style: 'margin-top:10px;font-size:13px', text: 'Présentation selon les Normes communes de rédaction de l\'ICMA (2026) : page de couverture (institut en petites capitales 17, cycle et année en 14, titre encadré en majuscules 16, étudiant à gauche et directeur à droite, lieu et date en bas) ; marges 2,5 cm (gauche 3 cm) ; Times New Roman 12, interligne 1,5, retrait 1 cm, texte justifié ; titres en majuscules gras centrés 16, sous-titres 1.1 en gras 14 ; notes en 10, numérotation continue ; « Idem » puis « Ibidem » pour une même source répétée ; pas de « Cf. » devant les documents du Magistère.' }));
   }
   // ================================================================ PARCOURS SIMPLIFIÉ : ÉTUDIER UN PASSAGE, CENTRE DU PASSAGE, PAS À PAS, COURS, TRADITION, THÈMES, MISE À JOUR
   const APP_BUILD = Math.max(20261222, window.BC_OV_BUILD || 0); // édition interne (la version affichée reste 1.0)
@@ -3388,11 +3398,20 @@
     v.append(el('div', { class: 'card gold' }, el('div', { class: 'row', style: 'align-items:center;gap:8px' }, el('div', { class: 'tt grow', text: b.name + ' ' + r.c + (r.vr ? ',' + r.vr : '') }), el('button', { class: 'btn sm', onclick: () => go('#/etudier') }, 'Changer')), txt));
     v.append(el('button', { class: 'big-act', onclick: () => go('#/pas/' + bid + '/' + r.c + '/' + (r.vr || '') + '/' + (store('pas_i') || 0)) },
       el('span', { class: 'big-ic' }, ico('parcours', 30)), el('span', { class: 'grow' }, el('b', { text: labDone() ? 'Continuer mon exégèse pas à pas' : 'Faire mon exégèse pas à pas' }), el('span', { text: 'Recommandé si vous débutez : les étapes de 0 à 12 selon le plan du Dr Fatchéoun, avec à chaque étape l\'explication, les outils et vos notes.' })), el('span', { class: 'chev', text: '›' })));
-    HUBT.forEach(([g, items]) => {
-      v.append(el('div', { class: 'fam-h', text: g.toUpperCase() }));
-      v.append(el('div', { class: 'hub-grid' }, items.map(([ic, t, s, k]) => el('button', { class: 'hub-item', onclick: () => goTool(k, r) }, icoC(ic, 22), el('span', { class: 'grow' }, el('b', { text: t }), el('span', { text: s }))))));
-    });
-    v.append(el('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap;margin:14px 0' }, el('button', { class: 'btn', onclick: () => go('#/intro/' + bid) }, ico('glossaire2', 16), ' Introduction au livre'), el('button', { class: 'btn', onclick: () => go('#/cours') }, ico('cours', 16), ' Le cours d\'exégèse')));
+    const tile = (ic, t, sub, fn) => el('button', { class: 'tile', onclick: fn }, icoC(ic, 26), el('b', { text: t }), el('span', { text: sub }));
+    v.append(el('div', { class: 'tiles' },
+      tile('exegese', 'Lire et comparer', 'Les traductions, l\'hébreu, le grec', () => goTool('exegese', r)),
+      tile('peres', 'Les Pères', 'Ce qu\'ils ont dit de ces versets', () => goTool('peres', r)),
+      tile('docs', 'L\'Église', 'Catéchisme, documents, homélies', () => goTool('eglise', r)),
+      tile('glossaire2', 'Documents du livre', 'Introduction, commentaires, articles', () => go('#/dossier/' + bid))));
+    v.append(el('div', { class: 'row', style: 'gap:8px;margin:10px 0' }, el('button', { class: 'btn', style: 'flex:1;height:44px', onclick: () => goTool('labo', r) }, ico('labo', 18), ' Mon dossier'), el('button', { class: 'btn', style: 'flex:1;height:44px', onclick: () => goTool('fiche', r) }, ico('fiche', 18), ' Ma fiche Word')));
+    v.append(acc(el('div', { class: 'grow' }, el('div', { class: 'tt', text: 'Tous les outils' }), el('div', { class: 'rs', text: 'Critiques, structure, analyse narrative, mots-clés, intertextualité, synopse, carte…' })), bd => {
+      HUBT.filter(([g]) => /monde/i.test(g)).forEach(([g, items]) => {
+        bd.append(el('div', { class: 'fam-h', text: g.toUpperCase() }));
+        bd.append(el('div', { class: 'hub-grid' }, items.map(([ic, t, s2, k]) => el('button', { class: 'hub-item', onclick: () => goTool(k, r) }, icoC(ic, 22), el('span', { class: 'grow' }, el('b', { text: t }), el('span', { text: s2 }))))));
+      });
+      bd.append(el('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap;margin-top:10px' }, el('button', { class: 'btn sm', onclick: () => go('#/intro/' + bid) }, ico('glossaire2', 16), ' Introduction au livre'), el('button', { class: 'btn sm', onclick: () => go('#/cours') }, ico('cours', 16), ' Le cours d\'exégèse')));
+    }, false));
     try {
       const vid = stat(store('readver'), bid) ? store('readver') : (stat('jerusalem', bid) ? 'jerusalem' : VERSIONS.find(x => stat(x.id, bid)).id);
       await ensureBook(vid, bid);
@@ -3402,6 +3421,79 @@
       const show = n => { txt.innerHTML = ''; P.slice(0, n).forEach(({ c: cc, x }) => txt.append(el('div', { class: 'pv' }, el('sup', { text: (P[0].c !== cc ? cc + ',' : '') + (x.lab || x.n) + ' ' }), x.text))); if (n < P.length) txt.append(el('button', { class: 'btn sm', style: 'margin-top:6px', onclick: () => show(P.length) }, 'Afficher tout le passage (' + P.length + ' versets)')); txt.append(el('div', { class: 'muted', style: 'font-size:12px;margin-top:6px', text: version(vid).name })); };
       show(P.length > 6 ? 5 : P.length);
     } catch (e) { txt.innerHTML = ''; txt.append(el('div', { class: 'muted', text: 'Texte indisponible.' })); }
+  }
+  // ---- Documents par livre et par étape du travail exégétique
+  const DSTEP = [
+    { n: 0, t: 'Choisir et lire le passage', k: ['p'], c: 9, fr: 'plan', en: 'structure outline' },
+    { n: 1, t: 'Questions d\'introduction', k: ['d', 'f', 'q'], bi: 1, c: 9, fr: 'introduction auteur date', en: 'introduction authorship date' },
+    { n: 2, t: 'Critique des sources', k: ['f'], c: 4, fr: 'sources composition', en: 'sources composition' },
+    { n: 3, t: 'Critique rédactionnelle', k: ['f', 'd', 'q'], c: 4, fr: 'rédaction', en: 'redaction' },
+    { n: 4, t: 'Critique textuelle', k: ['t'], c: 3, fr: 'critique textuelle', en: 'textual criticism', tc: 1 },
+    { n: 5, t: 'Traduction', k: ['t'], c: 3, fr: 'traduction', en: 'translation philology' },
+    { n: 6, t: 'Délimitation', k: ['p'], c: 6, fr: 'structure délimitation', en: 'structure' },
+    { n: 7, t: 'Contexte littéraire', k: ['p'], c: 6, fr: 'composition plan', en: 'literary context' },
+    { n: 8, t: 'Genre littéraire', k: ['g'], c: 5, fr: 'genre littéraire', en: 'genre form criticism' },
+    { n: 9, t: 'Structure', k: ['p', 'm'], c: 6, fr: 'structure', en: 'literary structure' },
+    { n: 10, t: 'Analyse exégétique', k: ['th', 'm'], c: 6, fr: 'exégèse', en: 'exegesis' },
+    { n: 11, t: 'Conclusion théologique', k: ['th', 'r'], c: 9, fr: 'théologie', en: 'theology', eg: 1 },
+    { n: 12, t: 'Le monde devant le texte', k: ['r', 'th'], c: 1, fr: 'réception lecture', en: 'reception history', eg: 1 }];
+  const LIVLAB = { p: 'Plan du livre', g: 'Genres et formes', f: 'Formation et sources', d: 'Auteur, date, milieu', t: 'Histoire du texte', q: 'Questions disputées', th: 'Thèmes théologiques', m: 'Ce que donnent les méthodes', r: 'Réception (NT, Pères, liturgie)' };
+  const linkBtn = (t, u, note) => el('a', { class: 'doc-link', href: '#', onclick: e => { e.preventDefault(); openUrl(u); } }, el('b', { text: t }), note ? el('span', { text: note }) : null);
+  function stepDocsBody(bid, n, bd) {
+    const b = book(bid); const S = DSTEP.find(x => x.n === +n) || DSTEP[0];
+    const X = (window.BC_LIVRES || {})[bid] || {}; const BI = (window.BC_BOOKINFO || {})[bid];
+    const nm = b.name.replace(/^(Le livre d[e'u]s?\s*|L'évangile selon |La lettre aux |La première lettre aux |La deuxième lettre aux |Les? )/i, '').replace(/^saint /, '');
+    // 1. Ce que dit l'introduction du livre
+    const box = el('div', { class: 'doc-sec' }, el('div', { class: 'doc-h', text: '1. Ce qu\'il faut savoir sur ' + b.name + ' pour cette étape' }));
+    let any = false;
+    if (S.bi && BI) { box.append(el('div', { class: 'tcg' }, el('b', { text: 'Auteur et date : ' }), BI.auteur || ''), el('div', { class: 'tcg' }, el('b', { text: 'Contexte historique : ' }), BI.histoire || '')); any = true; }
+    S.k.forEach(k => { if (X[k] && X[k].length) { box.append(el('div', { class: 'muted', style: 'font-size:12px;margin-top:6px;letter-spacing:.5px', text: LIVLAB[k].toUpperCase() }), bullets(X[k])); any = true; } });
+    if (!any) box.append(el('div', { class: 'muted', text: 'Voyez l\'introduction au livre dans votre Bible (BJ ou TOB).' }));
+    box.append(el('div', { class: 'muted', style: 'font-size:12px;margin-top:6px', text: 'Synthèse de l\'application d\'après les introductions de référence. À compléter et vérifier par l\'introduction et les notes de votre Bible (BJ, TOB) et par un commentaire.' }));
+    box.append(el('button', { class: 'btn sm', style: 'margin-top:6px', onclick: () => go('#/intro/' + bid) }, ico('glossaire2', 16), ' Toute l\'introduction au livre'));
+    bd.append(box);
+    // 2. Le cours
+    bd.append(el('div', { class: 'doc-sec' }, el('div', { class: 'doc-h', text: '2. Ce que dit le cours' }),
+      el('button', { class: 'btn sm', onclick: () => go('#/cours/' + S.c) }, ico('cours', 16), ' Ouvrir le chapitre du cours sur cette étape'),
+      el('button', { class: 'btn sm', style: 'margin-left:6px', onclick: () => go('#/cours/9') }, ico('cours', 16), ' Le plan du professeur')));
+    // 3. Commentaires
+    const list = ((window.BC_BIBLIO || {}).B || {})[bid] || [];
+    const wc = t => 'https://search.worldcat.org/search?q=' + encodeURIComponent(t.split(',').slice(0, 2).join(' '));
+    const sec3 = el('div', { class: 'doc-sec' }, el('div', { class: 'doc-h', text: '3. Les commentaires à consulter (bibliothèque)' }));
+    if (list.length) list.forEach(t => sec3.append(linkBtn(t, wc(t), 'Trouver dans une bibliothèque (WorldCat)')));
+    else sec3.append(el('div', { class: 'muted', text: 'Voyez la bibliographie du cours.' }));
+    sec3.append(el('div', { class: 'muted', style: 'font-size:12px;margin-top:4px', text: 'Dans chaque commentaire, cherchez la section qui porte sur votre passage, et pour cette étape : ' + ({ 4: 'les notes textuelles (« Notes », « Textual notes »).', 5: 'la traduction commentée.', 2: 'l\'introduction (composition, sources).', 3: 'l\'introduction (composition, rédaction) et la section « Form/Structure/Setting ».', 8: 'la section « Form/Structure/Setting » ou « Genre ».', 9: 'la section « Form/Structure/Setting » ou « Structure ».', 10: 'le commentaire verset par verset (« Comment »).', 11: 'la section « Explanation » ou « Théologie ».' }[S.n] || 'l\'introduction.') }));
+    bd.append(sec3);
+    // 4. En ligne
+    const q = '"' + nm + '" ' + S.fr, qen = (b.sef || b.en || nm) + ' ' + S.en;
+    const sec4 = el('div', { class: 'doc-sec' }, el('div', { class: 'doc-h', text: '4. Articles en ligne (accès libre)' }),
+      linkBtn('Google Scholar (français)', 'https://scholar.google.com/scholar?hl=fr&q=' + encodeURIComponent(q), 'Articles et livres savants : « ' + q + ' »'),
+      linkBtn('Google Scholar (anglais)', 'https://scholar.google.com/scholar?hl=fr&q=' + encodeURIComponent(qen), 'La plupart des études sont en anglais : « ' + qen + ' »'),
+      linkBtn('Persée', 'https://www.persee.fr/search?q=' + encodeURIComponent(nm + ' ' + S.fr), 'Revues françaises numérisées (Revue biblique, Revue des sciences religieuses…)'),
+      linkBtn('OpenEdition', 'https://search.openedition.org/results?q=' + encodeURIComponent(nm + ' ' + S.fr), 'Revues et livres en libre accès'),
+      linkBtn('Cairn', 'https://www.google.com/search?q=' + encodeURIComponent('site:cairn.info ' + q), 'Revues de théologie (NRT, Études théologiques et religieuses…)'));
+    if (S.tc) {
+      if (b.testament === 'AT') sec4.append(linkBtn('Manuscrits de la mer Morte', 'https://www.deadseascrolls.org.il/explore-the-archive', 'Les fragments de Qumrân (bibliothèque numérique Leon Levy)'));
+      else sec4.append(linkBtn('Manuscrits du Nouveau Testament (NT.VMR)', 'https://ntvmr.uni-muenster.de/', 'Institut de Münster : images et transcriptions des manuscrits'), linkBtn('CSNTM', 'https://manuscripts.csntm.org/', 'Photographies de manuscrits grecs'));
+    }
+    if (S.eg) sec4.append(el('button', { class: 'btn sm', style: 'margin-top:6px', onclick: () => go('#/eglise') }, ico('docs', 16), ' Documents de l\'Église et homélies'));
+    sec4.append(linkBtn('L\'interprétation de la Bible dans l\'Église (1993)', 'https://www.vatican.va/content/romancuria/fr/pontificie-commissioni/pontificia-commissione-biblica/documenti.html', 'Commission biblique pontificale : les méthodes et approches'));
+    sec4.append(el('div', { class: 'muted', style: 'font-size:12px;margin-top:4px', text: 'Ces liens ouvrent une recherche (Internet) : lisez l\'article trouvé avant de le citer, et ne citez que ce que vous avez consulté.' }));
+    bd.append(sec4);
+  }
+  async function stepDocs(bid, n) {
+    await Promise.all([loadLivres(), loadBookInfo(), loadScript('data/biblio.js', () => window.BC_BIBLIO)]);
+    const b = book(bid); const S = DSTEP.find(x => x.n === +n) || DSTEP[0];
+    return acc(el('div', { class: 'grow' }, el('div', { class: 'tt', text: '📚 Documents pour cette étape' }), el('div', { class: 'muted', style: 'font-size:12px', text: b.name + ' — ' + S.t })), bd => stepDocsBody(bid, n, bd), false);
+  }
+  async function pageDossier(bid, n) {
+    const b = book(bid) || book('ne');
+    await Promise.all([loadLivres(), loadBookInfo(), loadScript('data/biblio.js', () => window.BC_BIBLIO)]);
+    setTop('Documents du livre', b.name, true);
+    const v = view();
+    const sel = el('select', { class: 'field', onchange: e => go('#/dossier/' + e.target.value) }, GROUPS.map(g => el('optgroup', { label: g.name }, g.books.map(id => el('option', { value: id, selected: id === b.id, text: book(id).name })))));
+    v.append(el('div', { class: 'card' }, el('div', { class: 'muted', text: 'Livre' }), sel, el('div', { class: 'p', style: 'margin-top:8px', text: 'Pour chaque étape du travail : ce qu\'il faut savoir sur le livre, le chapitre du cours, les commentaires à consulter et les articles en ligne. Touchez une étape pour l\'ouvrir.' })));
+    DSTEP.forEach(S => v.append(acc(el('div', { class: 'grow' }, el('div', { class: 'tt', text: S.n + '. ' + S.t })), bd => stepDocsBody(b.id, S.n, bd), n != null && +n === S.n)));
   }
   // ---- exégèse pas à pas (plan du Dr Fatchéoun)
   const PASTOOLS = { 0: [['read', 'Lire le texte', 'read'], ['exegese', 'Comparer les traductions', 'exegese']], 1: [['glossaire2', 'Introduction au livre', 'intro'], ['crhist', 'Contexte historique', 'm/historique']],
@@ -3430,6 +3522,7 @@
     if (st.sections.length > 1) v.append(acc(el('div', { class: 'grow' }, el('div', { class: 'tt', text: 'Toute la consigne de cette étape' }), el('div', { class: 'rs', text: st.sections.slice(1).map(s => s.titre).join(' · ') })), bd => st.sections.slice(1).forEach(s => bd.append(el('div', { class: 'label', text: s.titre.toUpperCase() }), bullets(s.items))), false));
     const T = PASTOOLS[i] || [];
     if (T.length) v.append(el('div', { class: 'label', text: 'LES OUTILS POUR ' + r.label.toUpperCase() }), el('div', { class: 'hub-grid' }, T.map(([ic, t, k]) => el('button', { class: 'hub-item', onclick: () => { if (k === 'intro') go('#/intro/' + bid); else if (k === 'fautes' || k === 'criteres' || k === 'genres') go('#/' + k); else goTool(k, r); } }, icoC(ic, 20), el('span', { class: 'grow' }, el('b', { text: t }))))));
+    try { v.append(await stepDocs(bid, st.num)); } catch (e) {}
     v.append(el('div', { class: 'card' }, el('div', { class: 'label', style: 'margin-top:0', text: 'MES NOTES POUR CETTE ÉTAPE' }), noteBox(st.noteKey, 'Écrivez ici vos observations et vos idées (enregistrement automatique)…', 7)));
     v.append(el('div', { class: 'row', style: 'gap:8px;margin:10px 0 4px' }, i > 0 ? el('button', { class: 'btn', style: 'flex:1;height:46px', onclick: () => go(base + (i - 1)) }, '‹ Étape précédente') : null,
       i < S.length - 1 ? el('button', { class: 'btn primary', style: 'flex:1;height:46px', onclick: () => go(base + (i + 1)) }, 'Étape suivante ›') : el('button', { class: 'btn primary', style: 'flex:1;height:46px', onclick: () => { store('fiche_notes', '1'); goCurp('fiche', r); } }, ico('fiche', 16), ' Créer ma fiche Word')));
