@@ -1947,11 +1947,21 @@
   // ================================================================ export Word (.docx) — normes ICMA
   const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
   function crc32(u) { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  const PPR_ORDER = ['pStyle', 'keepNext', 'keepLines', 'pageBreakBefore', 'framePr', 'widowControl', 'numPr', 'suppressLineNumbers', 'pBdr', 'shd', 'tabs', 'suppressAutoHyphens', 'kinsoku', 'wordWrap', 'overflowPunct', 'topLinePunct', 'autoSpaceDE', 'autoSpaceDN', 'bidi', 'adjustRightInd', 'snapToGrid', 'spacing', 'ind', 'contextualSpacing', 'mirrorIndents', 'suppressOverlap', 'jc', 'textDirection', 'textAlignment', 'textboxTightWrap', 'outlineLvl', 'divId', 'cnfStyle', 'rPr', 'sectPr', 'pPrChange'];
+  function fixPPr(xml) {
+    return xml.replace(/<w:pPr>([\s\S]*?)<\/w:pPr>/g, (all, inner) => {
+      const kids = []; const re = /<w:(\w+)\b[^>]*?\/>|<w:(\w+)\b[^>]*>[\s\S]*?<\/w:\2>/g; let m, rest = inner;
+      while ((m = re.exec(inner))) kids.push([m[1] || m[2], m[0]]);
+      if (kids.map(k => k[1]).join('') !== inner) return all;
+      kids.sort((a, b) => PPR_ORDER.indexOf(a[0]) - PPR_ORDER.indexOf(b[0]));
+      return '<w:pPr>' + kids.map(k => k[1]).join('') + '</w:pPr>';
+    });
+  }
   function zip(files) {
     const enc = new TextEncoder(), parts = [], central = []; let off = 0;
     const now = new Date(), dt = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)), dd = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate());
     for (const [name, content] of files) {
-      const data = typeof content === 'string' ? enc.encode(content) : content, nm = enc.encode(name), crc = crc32(data);
+      const data = typeof content === 'string' ? enc.encode(/^word\/(document|styles)\.xml$/.test(name) ? fixPPr(content) : content) : content, nm = enc.encode(name), crc = crc32(data);
       const h = new DataView(new ArrayBuffer(30));
       h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, dt, true); h.setUint16(12, dd, true);
       h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
@@ -2875,7 +2885,8 @@
   function buildFicheDocx(o) {
     // o: {title:{...}, blocks:[{h1}|{h2}|{p:[seg]}|{li:[seg]}|{table:{head,rows,rtl:[]}}|{br:1}], font, size, line}
     const F = o.font || 'Times New Roman', S = (o.size || 12) * 2, LINE = Math.round((o.line || 1.5) * 240);
-    const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+    const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
+    const LOGO = (window.BC_ICMALOGO && /missionnaire d.abidjan|icma/i.test((o.title || {}).etab || '')) ? window.BC_ICMALOGO : null;
     const notes = []; let lastSrc = null, rep = 0;
     const run = (t, rp) => '<w:r>' + (rp ? '<w:rPr>' + rp + '</w:rPr>' : '') + '<w:t xml:space="preserve">' + xesc(t) + '</w:t></w:r>';
     const fnRun = (txt, key) => {
@@ -2900,17 +2911,18 @@
     const BOX = '<w:pBdr><w:top w:val="single" w:sz="12" w:space="6" w:color="000000"/><w:left w:val="single" w:sz="12" w:space="6" w:color="000000"/><w:bottom w:val="single" w:sz="12" w:space="6" w:color="000000"/><w:right w:val="single" w:sz="12" w:space="6" w:color="000000"/></w:pBdr>';
     // Page de couverture selon les Normes communes de rédaction de l'ICMA (2026)
     if (T.etab) { tp(T.etab.toUpperCase(), center, '<w:b/><w:smallCaps/>' + sz(17)); if (/missionnaire d.abidjan/i.test(T.etab) && !/\(ICMA\)/.test(T.etab)) tp('(ICMA)', center, '<w:b/><w:smallCaps/>' + sz(17)); }
-    tp('', '<w:spacing w:before="600"/>');
+    if (LOGO) { const cx = 1584000, cy = Math.round(cx * LOGO.h / LOGO.w); body.push('<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="240" w:after="120"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' + cx + '" cy="' + cy + '"/><wp:docPr id="1" name="Logo ICMA"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="1" name="logo.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdL"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>'); }
+    tp('', '<w:spacing w:before="' + (LOGO ? 300 : 600) + '"/>');
     if (T.cycle) tp(T.cycle.toUpperCase(), center, '<w:b/><w:smallCaps/>' + sz(14));
     if (T.annee) tp(T.annee, center, '<w:b/><w:smallCaps/>' + sz(14));
     tp('', '<w:spacing w:before="1200"/>');
-    if (T.cours) tp(T.cours.toUpperCase(), center + '<w:spacing w:after="360"/>', '<w:b/>' + sz(14));
-    tp(T.titre.toUpperCase(), center + BOX + '<w:spacing w:before="240" w:after="0"/><w:ind w:left="567" w:right="567"/>', '<w:b/>' + sz(16));
-    if (T.sous) tp(T.sous.toUpperCase(), center + BOX + '<w:spacing w:after="240"/><w:ind w:left="567" w:right="567"/>', '<w:b/>' + sz(16));
-    tp('', '<w:spacing w:before="1800"/>');
+    if (T.cours) tp(T.cours.toUpperCase(), '<w:spacing w:after="360"/>' + center, '<w:b/>' + sz(14));
+    tp(T.titre.toUpperCase(), BOX + '<w:spacing w:before="240" w:after="0"/><w:ind w:left="567" w:right="567"/>' + center, '<w:b/>' + sz(16));
+    if (T.sous) tp(T.sous.toUpperCase(), BOX + '<w:spacing w:after="240"/><w:ind w:left="567" w:right="567"/>' + center, '<w:b/>' + sz(16));
+    tp('', '<w:spacing w:before="1400"/>');
     const cell = (lab, val, jc) => '<w:tc><w:tcPr><w:tcW w:w="4500" w:type="dxa"/></w:tcPr><w:p><w:pPr><w:jc w:val="' + jc + '"/><w:spacing w:line="240" w:lineRule="auto"/></w:pPr>' + run(lab, sz(14)) + '</w:p><w:p><w:pPr><w:jc w:val="' + jc + '"/></w:pPr>' + (val ? run(val, '<w:b/>' + sz(14)) : run('………………………', sz(14))) + '</w:p></w:tc>';
     if (T.auteur || T.prof) body.push('<w:tbl><w:tblPr><w:tblW w:w="9000" w:type="dxa"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="4500"/><w:gridCol w:w="4500"/></w:tblGrid><w:tr>' + cell('Étudiant :', T.auteur, 'left') + cell('Directeur :', T.prof, 'right') + '</w:tr></w:tbl>');
-    if (T.lieu) tp(T.lieu, center + '<w:spacing w:before="1600"/>', '<w:b/>' + sz(14));
+    if (T.lieu) tp(T.lieu, '<w:spacing w:before="1200"/>' + center, '<w:b/>' + sz(14));
     body.push('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
     if (o.toc === 'debut') tocBlock();
     for (const B of o.blocks) {
@@ -2943,7 +2955,7 @@
       '<w:style w:type="paragraph" w:styleId="Corps"><w:name w:val="Corps de texte ICMA"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:ind w:firstLine="567"/><w:spacing w:after="120" w:line="' + LINE + '" w:lineRule="auto"/><w:jc w:val="both"/></w:pPr></w:style>' +
       '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Corps"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="480"/><w:jc w:val="center"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:caps/><w:sz w:val="32"/><w:szCs w:val="32"/></w:rPr></w:style>' +
       '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Corps"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="120"/><w:jc w:val="left"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr></w:style>' +
-      '<w:style w:type="paragraph" w:styleId="Conseil"><w:name w:val="Conseil (à effacer)"/><w:basedOn w:val="Normal"/><w:pPr><w:pBdr><w:left w:val="single" w:sz="18" w:space="6" w:color="C9A55E"/></w:pBdr><w:shd w:val="clear" w:color="auto" w:fill="F6F1E4"/><w:ind w:left="200"/><w:spacing w:before="60" w:after="120" w:line="260" w:lineRule="auto"/><w:jc w:val="left"/></w:pPr><w:rPr><w:i/><w:color w:val="6B5A3A"/><w:sz w:val="' + (S - 3) + '"/><w:szCs w:val="' + (S - 3) + '"/></w:rPr></w:style>' +
+      '<w:style w:type="paragraph" w:styleId="Conseil"><w:name w:val="Conseil (à effacer)"/><w:basedOn w:val="Normal"/><w:pPr><w:pBdr><w:left w:val="single" w:sz="18" w:space="6" w:color="C9A55E"/></w:pBdr><w:shd w:val="clear" w:color="auto" w:fill="F6F1E4"/><w:spacing w:before="60" w:after="120" w:line="260" w:lineRule="auto"/><w:ind w:left="200"/><w:jc w:val="left"/></w:pPr><w:rPr><w:i/><w:color w:val="6B5A3A"/><w:sz w:val="' + (S - 3) + '"/><w:szCs w:val="' + (S - 3) + '"/></w:rPr></w:style>' +
       '<w:style w:type="paragraph" w:styleId="TOC1"><w:name w:val="toc 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9060"/></w:tabs><w:spacing w:before="120" w:after="40"/><w:jc w:val="left"/></w:pPr><w:rPr><w:b/></w:rPr></w:style>' +
       '<w:style w:type="paragraph" w:styleId="TOC2"><w:name w:val="toc 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9060"/></w:tabs><w:ind w:left="440"/><w:spacing w:after="20"/><w:jc w:val="left"/></w:pPr></w:style>' +
       '<w:style w:type="paragraph" w:styleId="FootnoteText"><w:name w:val="footnote text"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="both"/></w:pPr><w:rPr><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr></w:style>' +
@@ -2952,12 +2964,12 @@
     const settings = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings ' + NS + '>' + (o.toc && o.toc !== 'non' ? '<w:updateFields w:val="true"/>' : '') + '<w:footnotePr><w:footnote w:id="-1"/><w:footnote w:id="0"/></w:footnotePr></w:settings>';
     const footer = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ' + NS + '><w:p><w:pPr><w:pStyle w:val="Footer"/></w:pPr><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>';
     const W = 'application/vnd.openxmlformats-officedocument.wordprocessingml.';
-    const ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+    const ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>' +
       '<Override PartName="/word/document.xml" ContentType="' + W + 'document.main+xml"/><Override PartName="/word/styles.xml" ContentType="' + W + 'styles+xml"/><Override PartName="/word/settings.xml" ContentType="' + W + 'settings+xml"/><Override PartName="/word/footnotes.xml" ContentType="' + W + 'footnotes+xml"/><Override PartName="/word/footer1.xml" ContentType="' + W + 'footer+xml"/></Types>';
     const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
     const rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' + R + 'officeDocument" Target="word/document.xml"/></Relationships>';
-    const drels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="' + R + 'styles" Target="styles.xml"/><Relationship Id="rIdT" Type="' + R + 'settings" Target="settings.xml"/><Relationship Id="rIdN" Type="' + R + 'footnotes" Target="footnotes.xml"/><Relationship Id="rIdF" Type="' + R + 'footer" Target="footer1.xml"/></Relationships>';
-    return zip([['[Content_Types].xml', ct], ['_rels/.rels', rels], ['word/document.xml', doc], ['word/styles.xml', styles], ['word/settings.xml', settings], ['word/footnotes.xml', footnotes], ['word/footer1.xml', footer], ['word/_rels/document.xml.rels', drels]]);
+    const drels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdS" Type="' + R + 'styles" Target="styles.xml"/><Relationship Id="rIdT" Type="' + R + 'settings" Target="settings.xml"/><Relationship Id="rIdN" Type="' + R + 'footnotes" Target="footnotes.xml"/><Relationship Id="rIdF" Type="' + R + 'footer" Target="footer1.xml"/>' + (LOGO ? '<Relationship Id="rIdL" Type="' + R + 'image" Target="media/logo.png"/>' : '') + '</Relationships>';
+    return zip([['[Content_Types].xml', ct], ['_rels/.rels', rels], ['word/document.xml', doc], ['word/styles.xml', styles], ['word/settings.xml', settings], ['word/footnotes.xml', footnotes], ['word/footer1.xml', footer], ['word/_rels/document.xml.rels', drels]].concat(LOGO ? [['word/media/logo.png', Uint8Array.from(atob(LOGO.b64), c => c.charCodeAt(0))]] : []));
   }
   async function ficheBlocks(bid, ch, vr, meth, opt) {
     const b = book(bid), nt = NTB.has(bid);
@@ -3290,6 +3302,7 @@
       [[font, 'font'], [size, 'size'], [line, 'line']].forEach(([x, k]) => { const val = store('dossier_opt_' + k); if (val) x.value = val; x.addEventListener('change', () => store('dossier_opt_' + k, x.value)); });
       return el('div', { class: 'form-grid' }, el('div', null, el('div', { class: 'muted', text: 'Police' }), font), el('div', null, el('div', { class: 'muted', text: 'Taille' }), size), el('div', null, el('div', { class: 'muted', text: 'Interligne' }), line)); })();
     const TPK = ['etab', 'cycle', 'annee', 'cours', 'prof', 'auteur', 'lieu'];
+    loadScript('data/icmalogo.js', () => window.BC_ICMALOGO).catch(() => {});
     if (!store('dossier_defaults')) { const M = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'], d0 = new Date();
       const D0 = { etab: 'Institut Catholique Missionnaire d\'Abidjan', cycle: 'Premier cycle de théologie', annee: '1ère année', cours: 'Travail de recherche en Écriture sainte', prof: 'Dr Rémi Fatchéoun', lieu: 'Abidjan, ' + M[d0.getMonth()] + ' ' + d0.getFullYear() };
       Object.entries(D0).forEach(([k, x]) => { if (!store('dossier_' + k).trim()) store('dossier_' + k, x); }); store('dossier_defaults', '1'); }
